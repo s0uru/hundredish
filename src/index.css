@@ -1,0 +1,540 @@
+:root {
+  -webkit-tap-highlight-color: transparent;
+  --night: #0b0a2a;
+  --screen: #0a0d1c;
+  --guess: #ffd21f;
+  --answer: #ff5a45;
+  --cyan: #7fe9ff;
+  --text: #f4f1ff;
+  --quiet: #aba6d8;
+
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--night);
+  font: 21px/1.25 'VT323', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body,
+h1,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.app {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The painted stadium lies behind the page */
+.stadium {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+main {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-height: 100dvh;
+}
+
+/* The glass of the scoreboard. Its frame is painted. */
+.board {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  display: grid;
+  gap: 6px;
+  width: min(100% - 48px, 860px);
+  margin: 54px 0 42px;
+  padding: 12px 26px 14px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: radial-gradient(120% 130% at 50% 40%, #171c3d, var(--screen));
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor, transparent 45%);
+}
+
+/* The lines of an old screen */
+.board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 26%) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.board header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--quiet);
+  text-shadow: none;
+}
+
+.board h1 {
+  font-size: clamp(29px, 3.3vw, 41px);
+  font-weight: 400;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+/* Who sits in the stand */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.who p {
+  display: grid;
+  gap: 4px;
+}
+
+.who strong {
+  color: var(--guess);
+  font-size: clamp(34px, 4.2vw, 52px);
+  font-weight: 400;
+  line-height: 0.8;
+  text-transform: uppercase;
+}
+
+.flag-frame {
+  flex: none;
+  width: 108px;
+  aspect-ratio: 4 / 3;
+  border: 3px solid var(--text);
+  background: #2a2660;
+  box-shadow: 0 0 18px rgb(255 255 255 / 25%);
+}
+
+.flag-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cyan);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.ages {
+  flex: none;
+  display: flex;
+  align-items: end;
+  gap: 5px;
+}
+
+.pixels {
+  height: 38px;
+  fill: #3b3a68;
+}
+
+.pixels.on {
+  fill: var(--cyan);
+  filter: drop-shadow(0 0 4px var(--cyan));
+}
+
+.note {
+  min-height: 1.25em;
+  color: var(--text);
+}
+
+.told {
+  animation: appear 300ms;
+}
+
+.note a {
+  position: relative;
+  z-index: 1;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.intro {
+  gap: 8px;
+  padding-block: 18px 20px;
+}
+
+.intro h1 {
+  color: var(--guess);
+  font-size: clamp(66px, 13vw, 150px);
+  line-height: 0.72;
+  text-transform: uppercase;
+}
+
+.intro p {
+  max-width: 40em;
+  font-size: clamp(20px, 1.9vw, 24px);
+  line-height: 1.15;
+  text-wrap: pretty;
+}
+
+.seats {
+  position: relative;
+  width: min(100%, 1040px, max(440px, (100dvh - 545px) * 2.9));
+  margin: 0 auto;
+  user-select: none;
+}
+
+.stand {
+  padding: 14px 0 12px;
+}
+
+.open {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+/* The guess stays in the stand as a flag, for comparing it with the answer */
+.flag {
+  position: absolute;
+  top: -46px;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--guess);
+  box-shadow: 0 0 12px var(--guess);
+  pointer-events: none;
+}
+
+.flag span {
+  position: absolute;
+  left: 100%;
+  padding: 0 12px 0 8px;
+  color: #171230;
+  background: var(--guess);
+  font-size: 25px;
+  line-height: 30px;
+  white-space: nowrap;
+}
+
+.flag.left span {
+  right: 100%;
+  left: auto;
+  padding: 0 8px 0 12px;
+}
+
+.pitch {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  padding: 20px 16px 18px;
+  text-align: center;
+}
+
+.pitch > p {
+  text-shadow: 0 2px 0 #06301a, 0 0 10px #06301a;
+}
+
+/* The number shines above the grass */
+.pitch .painted {
+  color: var(--guess);
+  font-size: 176px;
+  line-height: 0.66;
+  text-shadow: 0 6px 0 #6b4a00, 0 0 34px rgb(255 210 31 / 65%);
+}
+
+.pitch .painted.empty {
+  color: rgb(255 255 255 / 70%);
+  text-shadow: none;
+}
+
+.pitch .painted.answer {
+  color: #ff7a66;
+  text-shadow: 0 6px 0 #6b1410, 0 0 34px rgb(255 90 69 / 75%);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+}
+
+.verdict {
+  font-size: 34px;
+  line-height: 1;
+  text-shadow: 0 2px 0 #06301a, 0 0 10px #06301a;
+}
+
+.verdict strong {
+  color: var(--guess);
+  font-weight: 400;
+}
+
+.after {
+  gap: 20px;
+}
+
+.go,
+.nudge {
+  height: 58px;
+  border-radius: 6px;
+  color: #171230;
+  background: var(--guess);
+  box-shadow: 0 5px 0 #9a6a00, 0 0 26px rgb(255 210 31 / 45%);
+  font-size: 31px;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: translate 80ms, box-shadow 80ms;
+}
+
+.go {
+  min-width: 230px;
+  padding: 0 24px;
+}
+
+.nudge {
+  width: 58px;
+  background: var(--text);
+  box-shadow: 0 5px 0 #6f6a99;
+  font-size: 42px;
+}
+
+.go:hover:enabled {
+  background: #ffe672;
+}
+
+.go:active:enabled,
+.nudge:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #9a6a00;
+}
+
+.go:disabled {
+  color: var(--text);
+  background: rgb(6 24 20 / 78%);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 35%);
+  cursor: default;
+}
+
+.plain {
+  margin-left: 12px;
+  padding: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.board dl {
+  display: flex;
+  gap: 28px;
+}
+
+.board dl div {
+  display: flex;
+  gap: 8px;
+}
+
+.board dt {
+  color: var(--quiet);
+}
+
+.board dd {
+  color: var(--guess);
+}
+
+.results .pitch {
+  align-content: start;
+  padding-block: 36px 48px;
+}
+
+.answers {
+  display: grid;
+  gap: 22px;
+  width: min(100%, 780px);
+  margin-top: 14px;
+  padding: 22px;
+  border: 3px solid #6f67b8;
+  border-radius: 8px;
+  background: var(--screen);
+  text-align: left;
+}
+
+.answers li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 6px 14px;
+  align-items: center;
+}
+
+.answers .flag-frame {
+  width: 52px;
+  border-width: 2px;
+}
+
+.answers p {
+  line-height: 1.05;
+}
+
+.answers strong,
+.won {
+  color: #ff7a66;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 0.8;
+}
+
+.won {
+  color: var(--guess);
+}
+
+/* Red up to the answer, and a yellow post at the guess */
+.track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 12px;
+  background: linear-gradient(90deg, var(--answer) var(--answer-at), #2c2a55 0);
+}
+
+.track i {
+  position: absolute;
+  top: -5px;
+  left: var(--guess-at);
+  width: 5px;
+  height: 22px;
+  margin-left: -2.5px;
+  background: var(--guess);
+}
+
+.answers small {
+  grid-column: 1 / -1;
+  color: var(--quiet);
+  font-size: inherit;
+  line-height: 0.9;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 700px) {
+  .play {
+    grid-template-columns: 1fr 200px minmax(350px, 1fr);
+    align-items: center;
+  }
+
+  .play .painted {
+    grid-column: 2;
+  }
+
+  .play .controls {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 699px) {
+  :root {
+    font-size: 19px;
+  }
+
+  .board {
+    width: calc(100% - 36px);
+    margin: 42px 0 40px;
+    padding: 8px 14px 10px;
+  }
+
+  .who {
+    gap: 12px;
+  }
+
+  .who strong {
+    font-size: 31px;
+  }
+
+  .who .flag-frame {
+    width: 64px;
+  }
+
+  .group {
+    gap: 8px;
+    font-size: 18px;
+  }
+
+  .pixels {
+    height: 24px;
+  }
+
+  .ages {
+    gap: 3px;
+  }
+
+  .note {
+    min-height: 2.5em;
+  }
+
+  .pitch .painted {
+    font-size: 120px;
+  }
+
+  .play {
+    gap: 8px;
+    padding-block: 18px 14px;
+  }
+
+  .after {
+    gap: 14px;
+  }
+
+  .verdict {
+    font-size: 28px;
+  }
+
+  .go {
+    min-width: 0;
+    padding: 0 18px;
+    font-size: 27px;
+  }
+
+  .seats {
+    width: min(100%, 420px, max(280px, 100dvh - 530px));
+  }
+
+  .answers {
+    padding: 16px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
