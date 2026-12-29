@@ -74,7 +74,8 @@ main {
   display: grid;
   gap: 6px;
   width: min(100% - 48px, 860px);
-  margin: 54px 0 42px;
+  /* The cat on top of it needs the space above */
+  margin: clamp(54px, 9.4vh, 84px) 0 42px;
   padding: 12px 26px 14px;
   overflow: hidden;
   border-radius: 8px;
@@ -467,7 +468,7 @@ main {
 
   .board {
     width: calc(100% - 36px);
-    margin: 42px 0 40px;
+    margin: 56px 0 40px;
     padding: 8px 14px 10px;
   }
 

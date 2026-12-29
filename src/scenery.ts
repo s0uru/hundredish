@@ -2,6 +2,7 @@
 // Stadium.tsx turns the painting into characters. The board, the stand and the grass are painted
 // where their elements are on the page.
 
+import { createCat } from './cat'
 import { seeded } from './daily'
 import { colorsOf, flagUrl } from './flags'
 import { stage, standSize } from './stage'
@@ -65,6 +66,7 @@ const glow = (g: Pen, x: number, y: number, radius: number, color: string, power
 }
 
 export function createStadium() {
+  const cat = createCat()
   const canvas = document.createElement('canvas')
   const g = canvas.getContext('2d')!
   let W = 0
@@ -190,22 +192,10 @@ export function createStadium() {
     }
   }
 
-  /** The cat from the room of Guesscii sleeps on the board, and looks up when the crowd is loud. */
+  /** The cat sleeps on the board, and looks up when the crowd is loud. */
   function paintCat(x: number, y: number, size: number, t: number, awake: boolean) {
     g.save(); g.translate(x, y); g.scale(size, size)
-    const breath = Math.sin(t * 1.7), orange = '#ffa03c', dark = '#d06a1c'
-    g.strokeStyle = orange; g.lineWidth = 9; g.lineCap = 'round'
-    g.beginPath(); g.moveTo(40, -8); g.quadraticCurveTo(62, -2, 58 + Math.sin(t * (awake ? 7 : 1.3)) * 5, 26); g.stroke()
-    g.fillStyle = orange; g.beginPath(); g.ellipse(8, -14 - breath * 0.6, 38, 17 + breath, 0, 0, 7); g.fill()
-    g.strokeStyle = dark; g.lineWidth = 5
-    g.beginPath(); for (const a of [-2, 12, 26]) { g.moveTo(a, -29); g.lineTo(a + 3, -16) } g.stroke()
-    g.translate(-32, awake ? -30 : -15)
-    g.fillStyle = orange
-    g.beginPath(); g.moveTo(-15, -4); g.lineTo(-13, -24); g.lineTo(-2, -13); g.lineTo(4, -13); g.lineTo(14, -24); g.lineTo(16, -4); g.fill()
-    dot(g, 0, 0, 16, orange)
-    g.fillStyle = '#fff0d8'; g.beginPath(); g.ellipse(0, 7, 9, 6, 0, 0, 7); g.fill()
-    if (awake) { dot(g, -6, -2, 3.5, '#1c1530'); dot(g, 6, -2, 3.5, '#1c1530') }
-    else { g.fillStyle = '#5b2c10'; g.fillRect(-10, -1, 7, 3); g.fillRect(4, -1, 7, 3) }
+    cat.paint(g, t, awake, 48)
     g.restore()
   }
 
@@ -353,7 +343,9 @@ export function createStadium() {
     if (wide) for (const side of [1, -1]) paintTower(side > 0 ? Math.max(50, board.x - 90) : Math.min(W - 50, board.x + board.w + 90), horizon, side, t)
     else for (const x of [0, W]) glow(g, x, 0, 220, '#ffeeb0', 0.6)
     paintBoard(board, horizon, t, colors, cheering)
-    paintCat(board.x + board.w * 0.8, board.y - 14, wide ? 0.95 : 0.62, t, cheering)
+    // The cat is as big as the space above the board allows, also with its head up
+    const space = board.y + scrollY - 16
+    paintCat(board.x + board.w * 0.8, board.y - 14, Math.min(0.62, space / 100), t, cheering)
     paintGrass(stand.y + stand.h, Math.max(H, stand.y + stand.h + 150), t)
     paintStand(stand, seats, t, passed, age, calm, colors)
     if (wide) {
